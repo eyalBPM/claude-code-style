@@ -11,7 +11,7 @@ This is an unofficial tweak. It edits files inside the installed Claude Code ext
 | Direction | `bpm-rtl.css` | Prose is **always** RTL and right-aligned, whatever its first character. A Hebrew line that starts with a file name or a command does not flip to LTR. Code blocks, inline code, tool output and the thinking block stay LTR. |
 | Font | `bpm-font.css` | Tahoma for prose, Cascadia Mono for code, 15px. |
 | Theme | `bpm-theme.css` | Parchment palette for the classic look only. |
-| New-look tweaks | `bpm-newlook.css` | Fades the prompt box placeholder and the prompt Claude suggests in it, so an empty box does not look typed into. |
+| New-look tweaks | `bpm-newlook.css` | Fades the prompt box placeholder and the prompt Claude suggests in it, so an empty box does not look typed into. Puts Claude's final answer of each turn in a parchment frame, so it stands out from the tool-call rows. |
 
 Claude Code ships two looks, switched by the setting `claudeCode.newLook`, and the webview loads exactly one stylesheet:
 
