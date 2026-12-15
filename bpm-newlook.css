@@ -1,9 +1,10 @@
-/* BPM-CLAUDE-NEWLOOK:START v1.0.0
+/* BPM-CLAUDE-NEWLOOK:START v1.1.0
    ---------------------------------------------------------------------------
    Small tweaks for the NEW look only (injected into newLook.css, never into
-   index.css). Neither direction (bpm-rtl.css), font (bpm-font.css) nor palette:
-   the new look runs on a stock VS Code theme, so everything here is relative
-   to the theme's own colors and must read right on any of them.
+   index.css). Neither direction (bpm-rtl.css) nor font (bpm-font.css): the new
+   look runs on a stock VS Code theme, so everything here is relative to the
+   theme's own colors and must read right on any of them. The one exception is
+   the answer frame below, a parchment island in whatever theme surrounds it.
    --------------------------------------------------------------------------- */
 
 /* Prompt box placeholder and the prompt Claude suggests in it.
@@ -15,6 +16,103 @@
 body [data-suggestion],
 [class*="messageInput_"]:empty::before {
     color: color-mix(in srgb, var(--app-input-placeholder-foreground) 50%, transparent);
+}
+
+/* ---- The answer frame ------------------------------------------------------
+   Claude's final answer of a turn sits in a parchment frame, so it stands out
+   from the "Ran 3 commands, edited a file" rows and the remarks between them.
+
+   CSS knows no "turn". The rows of the transcript are siblings in one flat
+   list (user message, focus-fold-row, assistant-message, …), so the answer is
+   defined by position: an assistant message whose next row is the user's next
+   prompt, or one with no assistant message or fold row anywhere after it (the
+   latest answer). Side effect: while Claude is still working, its latest
+   remark is framed until the next fold row appears under it.
+
+   The palette is bpm-theme.css's parchment-deep, copied, since the new look
+   does not load that file: keep the two in sync. It is applied by redefining
+   variables on the answer itself. The new look derives its --app-* values once,
+   on body, from the VS Code theme; values redefined here win for everything
+   inside the answer, and the derived ones the markdown reads (ink-read,
+   ink-strong, quiet-foreground, hairlines, fills) are restated outright,
+   because body's formulas resolved against the dark theme long before. */
+[data-testid="assistant-message"]:is(
+    :has(+ [class*="userMessageContainer_"]),
+    :not(:has(~ [data-testid="assistant-message"], ~ [data-testid^="focus-fold"]))
+) {
+    --bpm-bg:          #e8d9b8;
+    --bpm-bg-sunken:   #dcc99f;
+    --bpm-bg-raised:   #f5ecd8;
+    --bpm-ink:         #120e08;
+    --bpm-ink-soft:    #574a37;
+    --bpm-line:        #c9b489;
+    --bpm-accent:      #9c4520;
+    --bpm-bg-quote:    #dfcfa9;
+
+    --app-primary-background: var(--bpm-bg);
+    --app-root-background: var(--bpm-bg);
+    --app-primary-foreground: var(--bpm-ink);
+    --app-secondary-foreground: var(--bpm-ink-soft);
+    --app-ink-read: var(--bpm-ink);
+    --app-ink-strong: var(--bpm-ink);
+    --app-faded-foreground: var(--bpm-ink-soft);
+    --app-quiet-foreground: var(--bpm-ink-soft);
+    --app-icon-foreground: var(--bpm-ink-soft);
+    --app-raised: var(--bpm-bg-raised);
+    --app-well: #00000014;
+    --app-well-border: transparent;
+    --app-hairline: #00000014;
+    --app-hairline-strong: var(--bpm-line);
+    --app-box-border: var(--bpm-line);
+    --app-box-divider: var(--bpm-line);
+    --app-control-border: var(--bpm-line);
+    --app-fill: #0000000d;
+    --app-fill-control: #00000012;
+    --app-fill-hover: #0000001a;
+    --app-link-foreground: var(--bpm-accent);
+    --app-link-color: var(--bpm-accent);
+    --app-code-background: var(--bpm-bg-sunken);
+    --app-code-foreground: var(--bpm-ink);
+    --app-inline-code-background: #00000012;
+    --app-inline-code-foreground: var(--bpm-ink);
+    --app-error-text: #9b2718;
+    --app-warning-text: #82530d;
+
+    /* syntax colors: the new look's own light-theme set */
+    --app-code-control: #af00db;
+    --app-code-keyword: #00f;
+    --app-code-type: #267f99;
+    --app-code-function: #795e26;
+    --app-code-variable: #001080;
+    --app-code-string: #a31515;
+    --app-code-number: #098658;
+    --app-code-regexp: #811f3f;
+    --app-code-comment: green;
+    --app-code-selector: maroon;
+    --app-code-tag: maroon;
+    --app-code-attribute: #e50000;
+    --app-code-style: #e50000;
+    --app-code-key: #0451a5;
+    --app-code-styleValue: #0451a5;
+
+    /* read straight from the VS Code theme by the webview host sheet */
+    --vscode-foreground: var(--bpm-ink);
+    --vscode-textLink-foreground: var(--bpm-accent);
+    --vscode-textLink-activeForeground: #7d3616;
+    --vscode-textBlockQuote-background: var(--bpm-bg-quote);
+    --vscode-textBlockQuote-border: var(--bpm-accent);
+    --vscode-textPreformat-foreground: var(--bpm-ink);
+    --vscode-textPreformat-background: #00000012;
+    --vscode-textCodeBlock-background: var(--bpm-bg-sunken);
+    --vscode-editor-background: var(--bpm-bg-sunken);
+    --vscode-editor-foreground: var(--bpm-ink);
+
+    color: var(--bpm-ink);
+    background-color: var(--bpm-bg);
+    border: 1px solid var(--bpm-line);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-block: 6px;
 }
 
 /* BPM-CLAUDE-NEWLOOK:END */

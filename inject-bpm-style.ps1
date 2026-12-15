@@ -38,7 +38,7 @@
     .\inject-bpm-style.ps1 -Clean     # strip our block when the backup is gone
 
 .NOTES
-    Version 1.5.0 — 2026-12-15
+    Version 1.6.0 — 2026-12-15
     Reload the VS Code window afterwards for the change to take effect.
 #>
 
@@ -70,7 +70,7 @@ $LogFile    = "$Root\inject-bpm-style.log"
 $BackupExt  = '.bpm-pristine.bak'
 $MarkStart  = '/* ===== BPM CLAUDE STYLE :: START — do not edit here, edit D:\BPM\claude-code-style ===== */'
 $MarkEnd    = '/* ===== BPM CLAUDE STYLE :: END ===== */'
-$Version    = '1.5.0'
+$Version    = '1.6.0'
 # Exactly what sits between Anthropic's last byte and our marker. Written on inject
 # and removed on reconcile, so the round trip is byte-exact in both directions.
 $Separator  = "`r`n`r`n"
