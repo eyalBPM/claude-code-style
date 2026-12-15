@@ -1,0 +1,20 @@
+/* BPM-CLAUDE-NEWLOOK:START v1.0.0
+   ---------------------------------------------------------------------------
+   Small tweaks for the NEW look only (injected into newLook.css, never into
+   index.css). Neither direction (bpm-rtl.css), font (bpm-font.css) nor palette:
+   the new look runs on a stock VS Code theme, so everything here is relative
+   to the theme's own colors and must read right on any of them.
+   --------------------------------------------------------------------------- */
+
+/* Prompt box placeholder and the prompt Claude suggests in it.
+   Both are painted in --app-input-placeholder-foreground, which on most themes
+   is close enough to real text that an empty box looks already typed into.
+   Faded to half strength here. Color, not opacity: the new look hides these
+   with opacity:0 in some states and an opacity rule of ours would undo that.
+   Same specificity as Claude Code's own rules, winning on source order. */
+body [data-suggestion],
+[class*="messageInput_"]:empty::before {
+    color: color-mix(in srgb, var(--app-input-placeholder-foreground) 50%, transparent);
+}
+
+/* BPM-CLAUDE-NEWLOOK:END */

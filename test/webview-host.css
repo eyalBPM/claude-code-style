@@ -1,0 +1,64 @@
+/* ---------------------------------------------------------------------------
+   VS Code's own webview default stylesheet — bench replica.
+
+   Inside VS Code this is injected by the HOST, not by the extension:
+   resources\app\out\vs\workbench\contrib\webview\browser\pre\index.html builds
+   a <style id="_defaultStyles"> and wraps it in `@layer vscode-default`. It is
+   a third layer under Claude Code's index.css and ours, and it paints
+   blockquote / code / kbd / links straight from --vscode-* with no --app-*
+   indirection to intercept — which is how a dark VS Code theme put a dark
+   blockquote background under our near-black ink (fixed in bpm-theme v1.1.0).
+
+   Copied verbatim (minus the parts with no bearing on the chat panel:
+   scrollbars, focus rings, img sizing) so the bench can actually reproduce that
+   class of bug. Load it BEFORE index.css, like the real thing.
+   NOT part of what ships.
+--------------------------------------------------------------------------- */
+
+@layer vscode-default {
+    body {
+        background-color: transparent;
+        color: var(--vscode-editor-foreground);
+        font-family: var(--vscode-font-family);
+        font-weight: var(--vscode-font-weight);
+        font-size: var(--vscode-font-size);
+    }
+
+    a, a code {
+        color: var(--vscode-textLink-foreground);
+    }
+
+    a:hover {
+        color: var(--vscode-textLink-activeForeground);
+    }
+
+    code {
+        font-family: var(--monaco-monospace-font);
+        color: var(--vscode-textPreformat-foreground);
+        background-color: var(--vscode-textPreformat-background);
+        padding: 1px 3px;
+        border-radius: 4px;
+    }
+
+    pre code {
+        padding: 0;
+    }
+
+    blockquote {
+        background: var(--vscode-textBlockQuote-background);
+        border-color: var(--vscode-textBlockQuote-border);
+    }
+
+    kbd {
+        background-color: var(--vscode-keybindingLabel-background);
+        color: var(--vscode-keybindingLabel-foreground);
+        border-style: solid;
+        border-width: 1px;
+        border-radius: 3px;
+        border-color: var(--vscode-keybindingLabel-border);
+        border-bottom-color: var(--vscode-keybindingLabel-bottomBorder);
+        box-shadow: inset 0 -1px 0 var(--vscode-widget-shadow);
+        vertical-align: middle;
+        padding: 1px 3px;
+    }
+}

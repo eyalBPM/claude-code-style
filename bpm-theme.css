@@ -1,0 +1,220 @@
+/* BPM-CLAUDE-THEME:START v1.2.0
+   ---------------------------------------------------------------------------
+   Reading theme for the Claude Code webview — warm parchment surface, near
+   black text, Hebrew-first typography. Chosen from the Chrome bench on
+   2026-08-06: palette "parchment-deep", font Tahoma.
+
+   Everything here works by overriding the --app-* variables that Claude Code
+   defines on <html> (they normally map to --vscode-*). Overriding the source
+   variables instead of chasing individual rules means the whole panel follows
+   — including components we never enumerated. Our block is appended at the end
+   of index.css, so same-specificity html{} wins on source order alone; no
+   !important needed and nothing is locked down for later overrides.
+
+   Kept separate from bpm-rtl.css on purpose: direction fixes are the part we
+   never want to lose, colors are the part we will keep fiddling with.
+   --------------------------------------------------------------------------- */
+
+html {
+    /* Typography (--bpm-font-*, the chat font variables, the font-family rules)
+       moved to bpm-font.css in v1.2.0, so the new look can take the font without
+       the colors. This file is always injected after it. */
+
+    /* ---- parchment-deep ---- */
+    --bpm-bg:          #e8d9b8;   /* main chat surface */
+    --bpm-bg-sunken:   #dcc99f;   /* tool bodies, code, secondary panels */
+    --bpm-bg-raised:   #f5ecd8;   /* input box, menus, popovers */
+    --bpm-ink:         #120e08;   /* body text — near black, high contrast */
+    --bpm-ink-soft:    #574a37;   /* secondary text */
+    --bpm-ink-faint:   #857658;   /* disabled */
+    --bpm-line:        #c9b489;   /* borders */
+    --bpm-accent:      #9c4520;   /* links, focus */
+    --bpm-bg-quote:    #dfcfa9;   /* quoted text — between bg and bg-sunken */
+
+    /* ---- Claude Code's own variables ---- */
+    --app-primary-background: var(--bpm-bg);
+    --app-root-background: var(--bpm-bg);
+    --app-header-background: var(--bpm-bg);
+    --app-secondary-background: var(--bpm-bg-sunken);
+    --app-tool-background: var(--bpm-bg-sunken);
+    --app-code-background: var(--bpm-bg-sunken);
+    --app-modal-background: #120e08a6;
+
+    --app-primary-foreground: var(--bpm-ink);
+    --app-secondary-foreground: var(--bpm-ink-soft);
+    --app-secondary-text: var(--bpm-ink-soft);
+    --app-text-secondary: var(--bpm-ink-soft);
+    --app-placeholder-color: var(--bpm-ink-faint);
+    --app-disabled-foreground: var(--bpm-ink-faint);
+
+    --app-primary-border-color: var(--bpm-line);
+    --app-widget-border: var(--bpm-line);
+    --app-transparent-inner-border: #00000012;
+
+    --app-input-background: var(--bpm-bg-raised);
+    --app-input-secondary-background: var(--bpm-bg-raised);
+    --app-input-foreground: var(--bpm-ink);
+    --app-input-secondary-foreground: var(--bpm-ink);
+    --app-input-border: var(--bpm-line);
+    --app-input-active-border: var(--bpm-accent);
+    --app-input-placeholder-foreground: var(--bpm-ink-faint);
+
+    --app-menu-background: var(--bpm-bg-raised);
+    --app-menu-foreground: var(--bpm-ink);
+    --app-menu-border: var(--bpm-line);
+    --app-menu-selection-background: var(--bpm-accent);
+    --app-menu-selection-foreground: #fdf8ee;
+    --app-modal-background: #120e08a6;
+
+    --app-list-hover-background: #0000000a;
+    --app-list-active-background: #9c452024;
+    --app-list-active-foreground: var(--bpm-ink);
+    --app-ghost-button-hover-background: #00000012;
+    --app-secondary-button-hover-background: #0000000f;
+    --app-button-hover-background: #00000016;
+    --app-button-hover: #00000016;
+
+    --app-link-color: var(--bpm-accent);
+    --app-link-foreground: var(--bpm-accent);
+    --app-focus: var(--bpm-accent);
+    --app-accent-color: var(--bpm-accent);
+    --app-mention-chip-background: #9c452021;
+    --app-mention-chip-foreground: #7d3616;
+    --app-badge-background: var(--bpm-line);
+    --app-badge-foreground: var(--bpm-ink);
+    --app-progressbar-background: var(--bpm-accent);
+    --app-spinner-foreground: var(--bpm-accent);
+
+    /* status colors, re-tuned for a light warm background */
+    --app-success-foreground: #38621f;
+    --app-error-foreground: #9b2718;
+    --app-warning-foreground: #82530d;
+    --app-warning-accent: #b0721a;
+    --app-diff-addition-foreground: #38621f;
+    --app-diff-deletion-foreground: #9b2718;
+
+    /* ---- VS Code variables the panel reads directly ----
+       Eyal runs a DARK VS Code theme, so anything not routed through --app-*
+       would still arrive dark and clash with the parchment surface. These are
+       the ones that actually show up in the chat panel. */
+    --vscode-foreground: var(--bpm-ink);
+    --vscode-descriptionForeground: var(--bpm-ink-soft);
+    --vscode-disabledForeground: var(--bpm-ink-faint);
+    --vscode-errorForeground: #9b2718;
+    --vscode-focusBorder: var(--bpm-accent);
+    --vscode-icon-foreground: var(--bpm-ink-soft);
+    --vscode-widget-border: var(--bpm-line);
+    --vscode-widget-shadow: #00000026;
+    --vscode-panel-border: var(--bpm-line);
+    --vscode-textLink-foreground: var(--bpm-accent);
+    --vscode-textLink-activeForeground: #7d3616;
+    --vscode-textCodeBlock-background: #00000010;
+    --vscode-scrollbarSlider-background: #8b7c6459;
+    --vscode-scrollbarSlider-hoverBackground: #6d5f4a99;
+    --vscode-scrollbarSlider-activeBackground: #574a37cc;
+    --vscode-keybindingLabel-background: #00000010;
+    --vscode-keybindingLabel-foreground: var(--bpm-ink-soft);
+    --vscode-keybindingLabel-border: var(--bpm-line);
+    --vscode-keybindingLabel-bottomBorder: var(--bpm-line);
+    --vscode-charts-red: #9b2718;
+    --vscode-charts-green: #38621f;
+    --vscode-charts-yellow: #82530d;
+    --vscode-charts-blue: #1d5b86;
+    --vscode-charts-purple: #6b3a7a;
+    --vscode-charts-orange: #a8551b;
+    --vscode-charts-foreground: var(--bpm-ink-soft);
+    --vscode-gitDecoration-addedResourceForeground: #38621f;
+    --vscode-gitDecoration-deletedResourceForeground: #9b2718;
+    --vscode-diffEditor-insertedTextBackground: #38621f1f;
+    --vscode-diffEditor-removedTextBackground: #9b27181f;
+    --vscode-diffEditor-insertedLineBackground: #38621f14;
+    --vscode-diffEditor-removedLineBackground: #9b271814;
+    --vscode-diffEditor-border: var(--bpm-line);
+
+    /* ---- the webview HOST stylesheet ----
+       A third layer, below Claude Code's index.css: VS Code injects its own
+       default styles into every webview
+       (resources\app\out\vs\workbench\contrib\webview\browser\pre\index.html)
+       and they paint blockquote / code / kbd straight from --vscode-* — with no
+       --app-* indirection to intercept. On a dark VS Code theme that means a
+       dark blockquote background under our near-black ink: literally black on
+       black. These are ALL the variables that host sheet consumes and the ones
+       above do not already cover; keep the list closed.
+
+       Two mechanics worth knowing before touching this: the host sheet sits in
+       `@layer vscode-default`, so ANY unlayered rule of ours beats it whatever
+       the specificity — a bare `blockquote{}` would do. But the values below
+       may not land: VS Code pushes --vscode-* onto the root element as an
+       INLINE style, which outranks a stylesheet html{}. Hence anything that
+       must not fail is also stated as a real declaration further down. */
+    --vscode-textBlockQuote-background: var(--bpm-bg-quote);
+    --vscode-textBlockQuote-border: var(--bpm-accent);
+    --vscode-textPreformat-foreground: var(--bpm-ink);
+    --vscode-textPreformat-background: #00000012;
+    --vscode-editor-background: var(--bpm-bg);
+    --vscode-editor-foreground: var(--bpm-ink);
+    --vscode-editor-findMatchBackground: #d9911f66;
+    --vscode-editor-findMatchHighlightBackground: #d9911f33;
+}
+
+[class*="messagesContainer_"] {
+    color: var(--bpm-ink);
+}
+
+/* Code stays slightly sunken, so it separates from the prose without a hard
+   border (its monospace font is set in bpm-font.css). */
+pre,
+code,
+[class*="codeBlockWrapper_"] {
+    background-color: var(--bpm-bg-sunken);
+    /* The host sheet colors `code` from --vscode-textPreformat-foreground, which
+       on a dark VS Code theme is a light tint that all but disappears on tan.
+       Stated outright here so it holds even where the variable override doesn't
+       reach (VS Code applies --vscode-* to the root as an INLINE style). */
+    color: var(--bpm-ink);
+}
+
+/* …except code inside a link, which stays link-colored like the text around it. */
+a code {
+    color: var(--bpm-accent);
+}
+
+[class*="codeBlockWrapper_"] {
+    border: 1px solid var(--bpm-line);
+    border-radius: 6px;
+}
+
+/* Quoted text. The host sheet hands blockquote a background and a border COLOR
+   but no border width and no padding, so the shape is ours to define. The rule
+   is scoped to the messages container (0,1,1) so it outranks the host's bare
+   `blockquote` without an !important, and covers a quote in either a user
+   message or Claude's markdown. border-inline-start keeps the bar on the right
+   under the RTL layer. */
+[class*="messagesContainer_"] blockquote {
+    margin: 10px 0;
+    padding: 8px 14px;
+    border: 0;
+    border-inline-start: 3px solid var(--bpm-accent);
+    border-radius: 6px;
+    background-color: var(--bpm-bg-quote);
+    color: var(--bpm-ink);
+}
+
+[class*="messagesContainer_"] blockquote > :first-child { margin-top: 0; }
+[class*="messagesContainer_"] blockquote > :last-child { margin-bottom: 0; }
+
+/* Headings: a touch heavier and darker than body text — the parchment
+   background lowers perceived contrast, so plain 600 reads flat. */
+[class*="root_"] :is(h1, h2, h3, h4) {
+    color: #0b0804;
+    font-weight: 700;
+}
+
+/* User message: a warmer card so the turn boundary is obvious. */
+[class*="userMessage_"] {
+    background-color: #dcc9a4;
+    border: 1px solid var(--bpm-line);
+    border-radius: 8px;
+}
+
+/* BPM-CLAUDE-THEME:END */

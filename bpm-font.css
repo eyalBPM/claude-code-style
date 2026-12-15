@@ -1,0 +1,40 @@
+/* BPM-CLAUDE-FONT:START v1.0.0
+   ---------------------------------------------------------------------------
+   Typography for the Claude Code webview: Tahoma for prose, Cascadia Mono for
+   code, 15px. Split out of bpm-theme.css on 2026-12-15 so it can be injected
+   on its own: newLook.css gets RTL + font, index.css gets RTL + font + theme.
+   Colors never belong here.
+
+   The chat font variables are set on body as well as html: VS Code pushes
+   --vscode-* onto <html> as an INLINE style, which outranks a stylesheet
+   html{} rule, while a value declared on body is what everything below it
+   inherits. The new look also computes its --app-font-size-* scale on body
+   from --vscode-chat-font-size, so the size has to be there to scale with it.
+   --------------------------------------------------------------------------- */
+
+html,
+body {
+    --bpm-font-text: Tahoma, "Segoe UI", Arial, sans-serif;
+    --bpm-font-mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+    --bpm-font-size: 15px;
+
+    --vscode-chat-font-family: var(--bpm-font-text);
+    --vscode-chat-font-size: var(--bpm-font-size);
+    --app-monospace-font-family: var(--bpm-font-mono);
+}
+
+/* Stated outright where the font is inherited from, for anything that reads
+   font-family from its parent rather than from the variables above. */
+body,
+[class*="root_"],
+[class*="messagesContainer_"] {
+    font-family: var(--bpm-font-text);
+}
+
+pre,
+code,
+[class*="codeBlockWrapper_"] {
+    font-family: var(--bpm-font-mono);
+}
+
+/* BPM-CLAUDE-FONT:END */

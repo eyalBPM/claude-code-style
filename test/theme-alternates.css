@@ -1,0 +1,36 @@
+/* Bench-only palette alternates. Never injected — bpm-theme.css ships whatever
+   ends up in its html{} block, and the winner here gets copied over there.
+   Each preset only restates the six base colors; bpm-theme.css maps them. */
+
+html[data-bpm-theme="parchment-deep"] {
+    --bpm-bg:        #e8d9b8;
+    --bpm-bg-sunken: #dcc99f;
+    --bpm-bg-raised: #f5ecd8;
+    --bpm-ink:       #120e08;
+    --bpm-ink-soft:  #574a37;
+    --bpm-ink-faint: #857658;
+    --bpm-line:      #c9b489;
+    --bpm-accent:    #9c4520;
+}
+
+html[data-bpm-theme="linen"] {
+    --bpm-bg:        #f7f0e2;
+    --bpm-bg-sunken: #efe5d0;
+    --bpm-bg-raised: #fffaf0;
+    --bpm-ink:       #1a1611;
+    --bpm-ink-soft:  #625748;
+    --bpm-ink-faint: #94897a;
+    --bpm-line:      #ddd0b8;
+    --bpm-accent:    #a85a2c;
+}
+
+html[data-bpm-theme="sepia-dark"] {
+    --bpm-bg:        #241d16;
+    --bpm-bg-sunken: #1b1611;
+    --bpm-bg-raised: #2e251c;
+    --bpm-ink:       #f3e7d2;
+    --bpm-ink-soft:  #b7a68c;
+    --bpm-ink-faint: #8a7a63;
+    --bpm-line:      #453a2c;
+    --bpm-accent:    #e08b52;
+}

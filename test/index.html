@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="he" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Claude Code webview — RTL bench</title>
+
+<!-- 0. VS Code's own webview defaults — the layer BELOW the extension's css -->
+<link rel="stylesheet" href="webview-host.css">
+<!-- 1. Claude Code's own pristine stylesheet, exactly as it ships -->
+<link rel="stylesheet" href="../reference/index.css.pristine.css">
+<!-- 2. the --vscode-* variables VS Code would have supplied (test only) -->
+<link rel="stylesheet" href="vscode-theme.css">
+<!-- 3. our layers, the files under development -->
+<link rel="stylesheet" href="../bpm-rtl.css" id="bpmSheet">
+<link rel="stylesheet" href="../bpm-font.css" id="bpmFont">
+<link rel="stylesheet" href="../bpm-theme.css" id="bpmTheme">
+<!-- 4. palette alternates, bench only -->
+<link rel="stylesheet" href="theme-alternates.css">
+
+<style>
+/* bench chrome only — never ships */
+#bench {
+    position: fixed; inset: 0 0 auto 0; z-index: 99;
+    direction: ltr; display: flex; gap: 16px; align-items: center;
+    padding: 8px 14px; font: 12px/1.4 system-ui, sans-serif;
+    background: var(--vscode-editorWidget-background);
+    color: var(--vscode-foreground);
+    border-bottom: 1px solid var(--vscode-widget-border);
+}
+#bench label { display: flex; gap: 5px; align-items: center; cursor: pointer; }
+#bench .sep { flex: 1; }
+#bench code { font-size: 11px; opacity: .7; }
+#root { padding-top: 42px; }
+.caseLabel {
+    direction: ltr; text-align: left;
+    font: 11px/1 system-ui, sans-serif; letter-spacing: .04em;
+    text-transform: uppercase; opacity: .45;
+    margin: 22px 0 6px;
+}
+</style>
+</head>
+<body>
+
+<div id="bench">
+    <label><input type="checkbox" id="tglBpm" checked> bpm-rtl.css</label>
+    <label><input type="checkbox" id="tglThemeSheet" checked> bpm-theme.css</label>
+    <label>palette
+        <select id="selPalette">
+            <option value="">parchment (shipping)</option>
+            <option value="parchment-deep">parchment-deep</option>
+            <option value="linen">linen</option>
+            <option value="sepia-dark">sepia-dark</option>
+        </select>
+    </label>
+    <label>font
+        <select id="selFont">
+            <option value="">Assistant (shipping)</option>
+            <option value='"Segoe UI", sans-serif'>Segoe UI</option>
+            <option value="Tahoma, sans-serif">Tahoma</option>
+            <option value="Gisha, sans-serif">Gisha</option>
+            <option value="Arial, sans-serif">Arial</option>
+            <option value="Calibri, sans-serif">Calibri</option>
+            <option value='"Levenim MT", serif'>Levenim MT</option>
+            <option value="David, serif">David</option>
+            <option value="FrankRuehl, serif">FrankRuehl</option>
+            <option value="Narkisim, serif">Narkisim</option>
+        </select>
+    </label>
+    <label>size <input type="range" id="rngSize" min="11" max="18" step="0.5" value="13.5" style="width:70px"></label>
+    <label>weight <input type="range" id="rngWeight" min="300" max="600" step="100" value="400" style="width:60px"></label>
+    <label><input type="checkbox" id="tglVsDark"> VS dark base</label>
+    <label><input type="checkbox" id="tglOutline"> outline</label>
+    <span class="sep"></span>
+    <code id="readout"></code>
+</div>
+
+<div id="root">
+<div class="chatContainer_07S1Yg">
+<div class="messagesContainer_07S1Yg">
+
+    <p class="caseLabel">user message</p>
+    <div class="message_07S1Yg">
+        <div class="userMessageContainer_07S1Yg">
+            <div class="userMessage_07S1Yg">תקרא את patch-claude-rtl-bidi.ps1 ותסביר לי איך זה עובד</div>
+        </div>
+    </div>
+
+    <p class="caseLabel">assistant markdown — the failing cases</p>
+    <div class="message_07S1Yg">
+        <div class="root_-a7MRw">
+            <h2>unicode-bidi — שורש הבעיה</h2>
+            <p>patch-claude-rtl-bidi.ps1 הוא סקריפט PowerShell שעורך קבצים על הדיסק. <strong>המשפט הזה נפתח במילה אנגלית</strong> — בלי התיקון הוא מתהפך כולו ל-LTR.</p>
+            <p>משפט שנפתח בעברית ומכיל <code>index.css</code> באמצע — זה תמיד עבד, וחייב להישאר תקין.</p>
+            <p>webview הוא sandbox, ולכן אין דרך לעצב אותו דרך API. השורה הזאת בודקת גם סימני פיסוק בסוף: האם הנקודה בסוף המשפט נשארת במקום?</p>
+
+            <h3>רשימה לא ממוספרת</h3>
+            <ul>
+                <li>index.css — ה-stylesheet החי של ה-webview.</li>
+                <li>הפריט הזה נפתח בעברית ומסתיים ב-<code>extension.js</code>.</li>
+                <li>VS Code מגדיר את משתני ה-theme; בכרום צריך shim.</li>
+            </ul>
+
+            <h3>רשימה ממוספרת</h3>
+            <ol>
+                <li>Deactivate RTL — משחזר מה-<code>.bak</code>.</li>
+                <li>הסרת התוסף מלוח ה-Extensions.</li>
+                <li>node --check על ה-bundle לפני שמשאירים אותו על הדיסק.</li>
+            </ol>
+
+            <h3>טבלה</h3>
+            <table>
+                <thead>
+                    <tr><th>קובץ</th><th>תפקיד</th><th>נמחק בעדכון?</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>index.css</td><td>ה-stylesheet של ה-webview</td><td>כן</td></tr>
+                    <tr><td>extension.js</td><td>הקוד של התוסף</td><td>כן</td></tr>
+                    <tr><td>הגיבוי שלנו</td><td><code>.bak</code> לצד הקובץ</td><td>לא</td></tr>
+                </tbody>
+            </table>
+
+            <blockquote>
+                <p>backtick בתוך template literal סוגר את המחרוזת ושובר את התוסף — זו הסיבה לשומר בסקריפט.</p>
+            </blockquote>
+
+            <h3>בלוק קוד — חייב להישאר LTR</h3>
+            <div class="codeBlockWrapper_-a7MRw">
+<pre><code>$targets = Get-ChildItem $extRoot -Directory -Filter "anthropic.claude-code-*" |
+             ForEach-Object { Join-Path $_.FullName "webview\index.css" }
+# הערה בעברית בתוך קוד — נשארת בשורה שלה
+node --check $t</code></pre>
+            </div>
+
+            <p>קישור באמצע משפט עברי: <a href="#">Claude Code marketplace</a> — ואחריו עוד טקסט עברי.</p>
+        </div>
+    </div>
+
+    <p class="caseLabel">tool use — must stay LTR</p>
+    <div class="message_07S1Yg">
+        <div class="root_ZUQaOA">
+            <div class="toolSummary_ZUQaOA"><span class="toolNameText_ZUQaOA">Read</span></div>
+            <div class="toolBody_ZUQaOA">
+                <div class="toolBodyGrid_ZUQaOA">
+                    <div class="toolBodyRow_ZUQaOA">
+                        <div class="toolBodyRowLabel_ZUQaOA">IN</div>
+                        <div class="toolBodyRowContent_ZUQaOA"><pre>C:\Users\אייל סיני\Downloads\patch-claude-rtl-bidi.ps1</pre></div>
+                    </div>
+                    <div class="toolBodyRow_ZUQaOA">
+                        <div class="toolBodyRowLabel_ZUQaOA">OUT</div>
+                        <div class="toolBodyRowContent_ZUQaOA"><pre>PATCHED (1 site(s)): dist\extension.js
+NO MATCH, left untouched: webview\index.css</pre></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p class="caseLabel">thinking — must stay LTR</p>
+    <div class="timelineMessage_07S1Yg">
+        <div class="thinking_aHyQPQ">
+            <div class="thinkingSummary_aHyQPQ">Thought for 4s</div>
+            <div class="thinkingContent_aHyQPQ">
+                <div class="root_-a7MRw">
+                    <p>The anchor exists once in extension.js but only in the "auto" template.</p>
+                    <ul><li>index.css shows zero matches</li><li>active mode is "always"</li></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p class="caseLabel">todo list — prose, should read RTL</p>
+    <div class="todoListContainer_xheXVQ">
+        <div class="todoList_xheXVQ">
+            <div class="todoItem_xheXVQ completed_xheXVQ">
+                <input class="checkbox_xheXVQ" type="checkbox" checked disabled>
+                <span class="content_xheXVQ">לאתר את שורש הבעיה ב-index.css</span>
+            </div>
+            <div class="todoItem_xheXVQ">
+                <input class="checkbox_xheXVQ" type="checkbox" disabled>
+                <span class="content_xheXVQ">Chrome — לבנות דף בדיקה עם הסטייל הקיים</span>
+            </div>
+            <div class="todoItem_xheXVQ">
+                <input class="checkbox_xheXVQ" type="checkbox" disabled>
+                <span class="content_xheXVQ">לכתוב את סקריפט ההזרקה עם .bak ו-Revert</span>
+            </div>
+        </div>
+    </div>
+
+    <p class="caseLabel">question block (AskUserQuestion)</p>
+    <div class="questionsContainer_hONcXw">
+        <div class="questionBlock_hONcXw">
+            <div class="questionHeader_hONcXw">איך להסיר את התוסף של יחיאל?</div>
+            <div class="optionsContainer_hONcXw">
+                <div class="option_hONcXw">
+                    <div class="optionContent_hONcXw">
+                        <div class="optionLabel_hONcXw">Deactivate ואז uninstall</div>
+                        <div class="optionDescription_hONcXw">משחזר את הקבצים מה-<code>.bak</code> לפני ההסרה — לא משאיר שאריות.</div>
+                    </div>
+                </div>
+                <div class="option_hONcXw">
+                    <div class="optionContent_hONcXw">
+                        <div class="optionLabel_hONcXw">uninstall בלבד</div>
+                        <div class="optionDescription_hONcXw">משאיר את הקבצים של Claude Code מולכלכים — לא מומלץ.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="otherInput_hONcXw"><div contenteditable="true">אפשרות אחרת…</div></div>
+        </div>
+    </div>
+
+    <div style="height:40px"></div>
+</div><!-- /messagesContainer -->
+
+<!-- ===== prompt input — real two-layer structure ===== -->
+<p class="caseLabel" style="margin:8px 20px 0">prompt input (mirror + contenteditable)</p>
+<div class="inputContainer_07S1Yg">
+<div class="inputWrapper_cKsPxg">
+    <div class="inputContainer_cKsPxg" data-permission-mode="auto">
+        <div class="inputContainerBackground_cKsPxg"></div>
+        <div class="messageInputContainer_cKsPxg">
+            <!-- visible layer -->
+            <div class="mentionMirror_cKsPxg" id="mirror">תכתוב את הסקריפט שמזריק את bpm-rtl.css</div>
+            <!-- editable layer: text is transparent, only the caret shows -->
+            <div class="messageInput_cKsPxg" id="realInput" contenteditable="true"
+                 data-placeholder="שאל את קלוד…">תכתוב את הסקריפט שמזריק את bpm-rtl.css</div>
+        </div>
+        <div class="inputFooter_gGYT1w inputFooterV2_gGYT1w">
+            <button class="footerButton_gGYT1w">+</button>
+            <button class="footerButton_gGYT1w">◫</button>
+            <span class="spacer_gGYT1w" style="flex:1"></span>
+            <span class="modelIndicator_cKsPxg">⚡ Auto</span>
+            <button class="sendButton_gGYT1w">↑</button>
+        </div>
+    </div>
+</div>
+</div>
+
+</div><!-- /chatContainer -->
+</div><!-- /#root -->
+
+<script>
+const $ = id => document.getElementById(id);
+const html = document.documentElement;
+
+$('tglBpm').onchange       = e => { $('bpmSheet').disabled = !e.target.checked; };
+$('tglThemeSheet').onchange = e => { $('bpmTheme').disabled = !e.target.checked; };
+$('selPalette').onchange   = e => { html.dataset.bpmTheme = e.target.value; readout(); };
+$('selFont').onchange      = e => {
+    html.style.setProperty('--bpm-font-text', e.target.value || '');
+    if (!e.target.value) html.style.removeProperty('--bpm-font-text');
+    readout();
+};
+$('rngSize').oninput   = e => { html.style.setProperty('--vscode-chat-font-size', e.target.value + 'px'); readout(); };
+$('rngWeight').oninput = e => { html.style.setProperty('--bpm-text-weight', e.target.value); readout(); };
+$('tglVsDark').onchange = e => { html.dataset.theme = e.target.checked ? 'dark' : 'light'; };
+
+/* the mirror is what the user actually sees — keep it in sync while typing,
+   exactly like the webview does */
+$('realInput').addEventListener('input', e => { $('mirror').textContent = e.target.textContent; });
+
+function readout() {
+    const cs = getComputedStyle(html);
+    $('readout').textContent =
+        `font: ${cs.getPropertyValue('--bpm-font-text').trim().split(',')[0] || 'Assistant'} ` +
+        `${cs.getPropertyValue('--vscode-chat-font-size').trim()} / w${cs.getPropertyValue('--bpm-text-weight').trim()} · ` +
+        `palette: ${html.dataset.bpmTheme || 'parchment'}`;
+}
+readout();
+
+$('tglOutline').onchange = e => {
+    let s = $('outlineStyle');
+    if (!s) {
+        s = document.createElement('style');
+        s.id = 'outlineStyle';
+        s.textContent = '[class*="root_"],[class*="userMessage_"],[class*="todoList_"],' +
+                        '[class*="thinking_"],[class*="questionBlock_"]{outline:1px dashed #d9775780}';
+        document.head.appendChild(s);
+    }
+    s.disabled = !e.target.checked;
+};
+</script>
+</body>
+</html>

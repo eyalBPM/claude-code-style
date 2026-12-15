@@ -1,0 +1,5 @@
+# runtime log of the injector / scheduled task
+inject-bpm-style.log
+
+# archived copies of Anthropic's shipped files — reference only, not ours to publish
+reference/

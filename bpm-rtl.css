@@ -1,0 +1,260 @@
+/* BPM-CLAUDE-RTL:START v1.2.0
+   ---------------------------------------------------------------------------
+   Direction layer for the Claude Code webview in VS Code.
+   Injected at the end of anthropic.claude-code-*/webview/index.css, and of
+   newLook.css (the sheet loaded instead when claudeCode.newLook is on). Every
+   rule here must hold in both looks; new-look-only additions are in section 5.
+
+   POLICY (Eyal, 2026-08-06): prose is ALWAYS rtl and always right-aligned,
+   regardless of the first character. Code is the exception and stays ltr.
+   This is deliberately NOT the first-strong / auto-detect behaviour that both
+   Claude Code and yechielby.claude-code-rtl implement — a line that opens with
+   a file name is still a Hebrew line and must not flip.
+
+   What has to be defeated: Claude Code ships
+       .root_-a7MRw :is(p,li,h1..h6,blockquote,td,th){unicode-bidi:plaintext}
+   (also in :-webkit-any / :-moz-any form). "plaintext" makes each element pick
+   its own base direction from its first strong character, and it sits on the
+   children — so setting direction on the container achieves nothing. Every
+   prose rule below therefore sets BOTH unicode-bidi:normal (kill the
+   auto-detect) and direction:rtl (state the base direction outright).
+
+   English words inside a Hebrew line still read left-to-right on their own —
+   that is the Unicode bidi algorithm doing its job inside an RTL paragraph,
+   and it is what we want. What we are removing is the whole PARAGRAPH flipping.
+
+   Class names are matched with [class*="name_"] because the webview ships
+   hashed CSS-module names (userMessage_07S1Yg) that change on every build.
+
+   Rejected 2026-08-06, do not retry: unicode-bidi:isolate on the container
+   (scrambled the layout), unicode-bidi:normal on the container (wrong element,
+   no effect — the plaintext rule is on the children).
+   --------------------------------------------------------------------------- */
+
+/* ==========================================
+   1. Prose — always RTL
+   ========================================== */
+
+[class*="messagesContainer_"] {
+    direction: rtl;
+}
+
+[class*="userMessage_"],
+[class*="userMessageContainer_"] {
+    direction: rtl !important;
+    unicode-bidi: normal !important;
+    text-align: right !important;
+    align-items: flex-end !important;
+    margin-left: auto !important;
+    margin-right: 0 !important;
+}
+
+[class*="content_"][class*="xGDvVg"],
+[class*="content_"] > span {
+    direction: rtl !important;
+    unicode-bidi: normal !important;
+    text-align: right !important;
+}
+
+/* Claude's markdown response. The thinking block is excluded here and forced
+   LTR further down — it is English by nature. */
+[class*="root_"]:not([class*="thinkingContent_"] [class*="root_"]) {
+    direction: rtl !important;
+    unicode-bidi: normal !important;
+    text-align: right !important;
+}
+
+/* The elements Claude Code marks unicode-bidi:plaintext, at the same depth the
+   original rule uses, so this wins on specificity as well as on source order. */
+[class*="root_"]:not([class*="thinkingContent_"] [class*="root_"]) :is(p, li, ul, ol, dl, dt, dd, h1, h2, h3, h4, h5, h6, blockquote, table, thead, tbody, tr, td, th, a, strong, em, span) {
+    direction: rtl !important;
+    unicode-bidi: normal !important;
+    text-align: right !important;
+}
+
+/* Todo list — ordinary prose in the user's language, not machine output. */
+[class*="todoListContainer_"],
+[class*="todoList_"],
+[class*="todoItem_"],
+[class*="todoItem_"] [class*="content_"] {
+    direction: rtl !important;
+    unicode-bidi: normal !important;
+    text-align: right !important;
+}
+
+/* Question / answer blocks (AskUserQuestion) */
+[class*="questionBlock_"],
+[class*="questionHeader_"],
+[class*="questionTextLarge_"],
+[class*="answerText_"],
+[class*="optionText_"],
+[class*="optionContent_"],
+[class*="optionLabel_"],
+[class*="optionDescription_"] {
+    direction: rtl !important;
+    unicode-bidi: normal !important;
+    text-align: right !important;
+}
+
+/* Prompt input.
+   The box is TWO stacked layers: .messageInput_ is the contenteditable, but it
+   renders with color:#0000 (only the caret shows), and the visible text is
+   .mentionMirror_, an absolutely positioned twin. Both must get identical
+   direction rules or the caret lands in a different place than the glyphs. */
+[class*="messageInputContainer_"],
+[class*="messageInputContainer_"] > *,
+[class*="messageInput_"],
+[class*="mentionMirror_"] {
+    direction: rtl !important;
+    unicode-bidi: normal !important;
+    text-align: right !important;
+}
+
+/* ==========================================
+   2. Code — the exception, always LTR
+   ==========================================
+   Listed after the prose rules and at a matching or higher specificity, so a
+   <pre>/<code> inside an RTL paragraph still reads left-to-right. isolate (not
+   normal) keeps the snippet from disturbing the direction of the text around
+   it. */
+
+pre,
+code,
+kbd,
+samp,
+[class*="codeBlockWrapper_"],
+[class*="root_"] pre,
+[class*="root_"] code,
+[class*="root_"] [class*="codeBlockWrapper_"],
+[class*="root_"] :is(p, li, td, th) code {
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+    text-align: left !important;
+}
+
+/* ==========================================
+   3. Machine output — kept LTR
+   ==========================================
+   Tool bodies are paths, commands and diffs, and the thinking block is English
+   prose. Neither is Hebrew content, so the always-RTL policy does not apply.
+   Say the word and these flip to RTL like everything else. */
+
+[class*="toolUse_"],
+[class*="toolSummary_"],
+[class*="toolBody_"],
+[class*="toolBodyGrid_"],
+[class*="toolBodyRow_"],
+[class*="toolBodyRowContent_"],
+[class*="toolBodyRowLabel_"],
+[class*="toolBodyPlainText_"],
+[class*="toolResult_"],
+[class*="toolNameText_"],
+[class*="toolReference_"] {
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+    text-align: left !important;
+}
+
+[class*="thinking_"],
+[class*="thinkingContent_"],
+[class*="thinkingContainer_"],
+[class*="thinkingHeader_"],
+[class*="thinkingSummary_"],
+[class*="spinnerRow_"],
+[class*="timelineMessage_"]:has([class*="thinking_"]) {
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+    text-align: left !important;
+}
+
+[class*="thinkingContent_"] [class*="root_"],
+[class*="thinkingContent_"] [class*="root_"] :is(p, ul, ol, li, h1, h2, h3, h4, blockquote, td, th) {
+    direction: ltr !important;
+    unicode-bidi: normal !important;
+    text-align: left !important;
+}
+
+/* ==========================================
+   4. UI chrome — LTR
+   ========================================== */
+
+[class*="slashCommandMessage_"],
+[class*="slashCommandResultMessage_"],
+[class*="header_"][class*="aqhumA"],
+[class*="sessionsButtonText_"],
+[class*="dotSuccess_"],
+[class*="dotFailure_"],
+[class*="dotProgress_"],
+[class*="dotWarning_"],
+[class*="progressContent_"],
+[class*="inputContainer_"][class*="cKsPxg"],
+[class*="inputWrapper_"],
+[class*="inputFooter_"],
+[class*="iconButton_"],
+[class*="copyButton_"],
+[class*="actionButton_"],
+[class*="footerButton_"],
+[class*="modelIndicator_"],
+[class*="selectionAttachment_"],
+[class*="attachmentInfo_"],
+[class*="attachmentText_"],
+[class*="errorMessage_"],
+[class*="secondaryLine_"],
+[class*="auth_"],
+[class*="authUrl"] {
+    direction: ltr !important;
+}
+
+/* ==========================================
+   5. New look (claudeCode.newLook, 2.1.34x+)
+   ==========================================
+   The new look keeps every class prefix used above, and its extra root_*
+   hashes (5tKhew, OUz43g, C0wPdg, tkIaBQ) are merged onto the SAME two
+   elements that already carried a root_ class (the markdown root and the tool
+   body root), so sections 1-4 reach exactly what they reached before.
+   What is new are wrapper elements BELOW the ones we set, which the new look
+   marks unicode-bidi:plaintext on their own — the same first-strong-character
+   flip we defeat in section 1, one level deeper. */
+
+/* Markdown tables: each cell's text sits in a [data-cell-text] block, and the
+   table in a [data-table-box] scroller that the new look forces LTR unless it
+   carries [dir]. The table itself is already RTL (section 1); the box follows
+   it so a wide table opens scrolled to its first (right-hand) column. */
+[class*="root_"]:not([class*="thinkingContent_"] [class*="root_"]) :is([data-cell-text], [data-table-box]) {
+    direction: rtl !important;
+    unicode-bidi: normal !important;
+    text-align: right !important;
+}
+
+/* AskUserQuestion: question header text, options and the answered summary are
+   wrapped in [data-plain-words] elements and spans marked plaintext. */
+[data-plain-words],
+[data-plain-words] > *,
+[class*="questionHeader_"] > span {
+    direction: rtl !important;
+    unicode-bidi: normal !important;
+    text-align: right !important;
+}
+
+/* Code block LINES. The new look renders every line of a fenced block as its
+   own block-level span (span.line_* / span.whole_*, display:block) inside
+   pre>code. The section-1 prose rule turns every span under the markdown root
+   RTL, which gives each line an RTL base direction: right-aligned, with the
+   punctuation at the line ends swapped. Everything inside code is put back to
+   LTR here; :is() lifts this to (0,4,0), above the prose rule's (0,3,1). */
+[class*="root_"]:not([class*="thinkingContent_"] [class*="root_"]) :is(pre, code, [data-code]) * {
+    direction: ltr !important;
+    text-align: left !important;
+}
+
+/* Inline / block code in a USER message is not <code> in the new look but a
+   span[data-code="inline"|"block"]. Keep it LTR like any code. The second
+   selector outranks the section-1 markdown rule (0,3,1) on specificity. */
+span[data-code],
+[class*="root_"]:not([class*="thinkingContent_"] [class*="root_"]) [data-code] {
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+    text-align: left !important;
+}
+
+/* BPM-CLAUDE-RTL:END */
